@@ -1,25 +1,14 @@
 from __future__ import annotations
-
 import asyncio
 import logging
 from collections.abc import Iterable
 from types import ModuleType
-
-from quart import Quart  # pylint: disable=E0401
-
+from quart import Quart
 from tortoise import Tortoise
 from tortoise.connection import get_connections
 from tortoise.log import logger
 
-
-def register_tortoise(
-    app: Quart,
-    config: dict | None = None,
-    config_file: str | None = None,
-    db_url: str | None = None,
-    modules: dict[str, Iterable[str | ModuleType]] | None = None,
-    generate_schemas: bool = False,
-) -> None:
+def register_tortoise(app: Quart, config: dict | None=None, config_file: str | None=None, db_url: str | None=None, modules: dict[str, Iterable[str | ModuleType]] | None=None, generate_schemas: bool=False) -> None:
     """
     Registers ``before_serving`` and ``after_serving`` hooks to set-up and tear-down Tortoise-ORM
     inside a Quart service.
@@ -82,32 +71,4 @@ def register_tortoise(
     ConfigurationError
         For any configuration error
     """
-    _generate_schemas = generate_schemas
-
-    @app.before_serving
-    async def init_orm() -> None:  # pylint: disable=W0612
-        await Tortoise.init(config=config, config_file=config_file, db_url=db_url, modules=modules)
-        logger.info("Tortoise-ORM started, %s, %s", get_connections()._get_storage(), Tortoise.apps)
-        if _generate_schemas:
-            logger.info("Tortoise-ORM generating schema")
-            await Tortoise.generate_schemas()
-
-    @app.after_serving
-    async def close_orm() -> None:  # pylint: disable=W0612
-        await Tortoise.close_connections()
-        logger.info("Tortoise-ORM shutdown")
-
-    @app.cli.command()  # type: ignore
-    def generate_schemas() -> None:  # pylint: disable=E0102
-        """Populate DB with Tortoise-ORM schemas."""
-
-        async def inner() -> None:
-            await Tortoise.init(
-                config=config, config_file=config_file, db_url=db_url, modules=modules
-            )
-            await Tortoise.generate_schemas()
-            await Tortoise.close_connections()
-
-        logger.setLevel(logging.DEBUG)
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(inner())
+    pass

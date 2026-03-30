@@ -1,9 +1,6 @@
 from __future__ import annotations
-
 from typing import Any
-
 from tortoise.queryset import QuerySet
-
 
 class Manager:
     """
@@ -16,7 +13,7 @@ class Manager:
         self._model = model
 
     def get_queryset(self) -> QuerySet:
-        return QuerySet(self._model)
+        pass
 
     def __getattr__(self, item: str) -> Any:
         return getattr(self.get_queryset(), item)

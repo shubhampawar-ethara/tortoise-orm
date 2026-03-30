@@ -1,5 +1,4 @@
 from __future__ import annotations
-
 import inspect
 import operator
 import sys
@@ -8,38 +7,28 @@ from collections.abc import Callable
 from enum import Enum
 from functools import reduce
 from typing import TYPE_CHECKING, Any, Generic, TypeVar, overload
-
 from pypika_tortoise.terms import Term
-
 from tortoise.exceptions import ConfigurationError, ValidationError
 from tortoise.validators import Validator
-
-if TYPE_CHECKING:  # pragma: nocoverage
+if TYPE_CHECKING:
     from tortoise.models import Model
-
 if sys.version_info >= (3, 11):
     from enum import StrEnum
-else:  # pragma: no cover
+else:
 
     class StrEnum(str, Enum):
         __str__ = str.__str__
-
-
-VALUE = TypeVar("VALUE")
-
+VALUE = TypeVar('VALUE')
 
 class _DB_DEFAULT_NOT_SET:
     """Sentinel indicating db_default was not provided."""
 
     def __repr__(self) -> str:
-        return "NOT_PROVIDED"
+        return 'NOT_PROVIDED'
 
     def __bool__(self) -> bool:
         return False
-
-
 DB_DEFAULT_NOT_SET = _DB_DEFAULT_NOT_SET()
-
 
 class DatabaseDefault:
     """Sentinel indicating that the database should apply its default value.
@@ -58,10 +47,10 @@ class DatabaseDefault:
         self.field = field
 
     def __repr__(self) -> str:
-        return f"DatabaseDefault({self.field.model_field_name!r})"
+        return f'DatabaseDefault({self.field.model_field_name!r})'
 
     def __str__(self) -> str:
-        return "<DB_DEFAULT>"
+        return '<DB_DEFAULT>'
 
     def __bool__(self) -> bool:
         """Returns False so that ``if instance.field:`` is falsy for unset db_default fields.
@@ -72,34 +61,27 @@ class DatabaseDefault:
         """
         return False
 
-
 class OnDelete(StrEnum):
-    CASCADE = "CASCADE"
-    RESTRICT = "RESTRICT"
-    SET_NULL = "SET NULL"
-    SET_DEFAULT = "SET DEFAULT"
-    NO_ACTION = "NO ACTION"
-
-
+    CASCADE = 'CASCADE'
+    RESTRICT = 'RESTRICT'
+    SET_NULL = 'SET NULL'
+    SET_DEFAULT = 'SET DEFAULT'
+    NO_ACTION = 'NO ACTION'
 CASCADE = OnDelete.CASCADE
 RESTRICT = OnDelete.RESTRICT
 SET_NULL = OnDelete.SET_NULL
 SET_DEFAULT = OnDelete.SET_DEFAULT
 NO_ACTION = OnDelete.NO_ACTION
 
-
 class _FieldMeta(type):
-    # TODO: Require functions to return field instances instead of this hack
+
     def __new__(mcs, name: str, bases: tuple[type, ...], attrs: dict) -> type:
         if len(bases) > 1 and bases[0] is Field:
-            # Instantiate class with only the 1st base class (should be Field)
             cls = type.__new__(mcs, name, (bases[0],), attrs)
-            # All other base classes are our meta types, we store them in class attributes
             field_type = bases[1] if len(bases) == 2 else reduce(operator.or_, bases[1:])
-            setattr(cls, "field_type", field_type)
+            setattr(cls, 'field_type', field_type)
             return cls
         return type.__new__(mcs, name, bases, attrs)
-
 
 class Field(Generic[VALUE], metaclass=_FieldMeta):
     """
@@ -188,83 +170,53 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
     Tortoise will then use the overridden attributes/functions for that dialect.
     If you need a dynamic attribute, you can use a property.
     """
-
-    # Field_type is a readonly property for the instance, it is set by _FieldMeta
-    field_type: type[Any] = None  # type: ignore
+    field_type: type[Any] = None
     indexable: bool = True
     has_db_field: bool = True
     skip_to_python_if_native: bool = False
     allows_generated: bool = False
     function_cast: Callable[[Term], Term] | None = None
-    SQL_TYPE: str = None  # type: ignore
-    GENERATED_SQL: str = None  # type: ignore
-
-    # These methods are just to make IDE/Linters happy:
+    SQL_TYPE: str = None
+    GENERATED_SQL: str = None
     if TYPE_CHECKING:
 
         def __new__(cls, *args: Any, **kwargs: Any) -> Field[VALUE]:
             return super().__new__(cls)
 
         @overload
-        def __get__(self, instance: None, owner: type[Model]) -> Field[VALUE]: ...
+        def __get__(self, instance: None, owner: type[Model]) -> Field[VALUE]:
+            ...
 
         @overload
-        def __get__(self, instance: Model, owner: type[Model]) -> VALUE: ...
+        def __get__(self, instance: Model, owner: type[Model]) -> VALUE:
+            ...
 
-        def __get__(self, instance: Model | None, owner: type[Model]) -> Field[VALUE] | VALUE: ...
+        def __get__(self, instance: Model | None, owner: type[Model]) -> Field[VALUE] | VALUE:
+            ...
 
-        def __set__(self, instance: Model, value: VALUE) -> None: ...
+        def __set__(self, instance: Model, value: VALUE) -> None:
+            ...
 
-    def __init__(
-        self,
-        source_field: str | None = None,
-        generated: bool = False,
-        primary_key: bool | None = None,
-        null: bool = False,
-        default: Any = None,
-        db_default: Any = DB_DEFAULT_NOT_SET,
-        unique: bool = False,
-        db_index: bool | None = None,
-        description: str | None = None,
-        model: Model | None = None,
-        validators: list[Validator | Callable] | None = None,
-        **kwargs: Any,
-    ) -> None:
-        if (index := kwargs.pop("index", None)) is not None:
+    def __init__(self, source_field: str | None=None, generated: bool=False, primary_key: bool | None=None, null: bool=False, default: Any=None, db_default: Any=DB_DEFAULT_NOT_SET, unique: bool=False, db_index: bool | None=None, description: str | None=None, model: Model | None=None, validators: list[Validator | Callable] | None=None, **kwargs: Any) -> None:
+        if (index := kwargs.pop('index', None)) is not None:
             if db_index is None:
-                warnings.warn(
-                    "`index` is deprecated, please use `db_index` instead",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
+                warnings.warn('`index` is deprecated, please use `db_index` instead', DeprecationWarning, stacklevel=2)
                 db_index = index
             elif db_index != index:
-                raise ConfigurationError(
-                    f"{self.__class__.__name__} can't set both db_index and index"
-                )
+                raise ConfigurationError(f"{self.__class__.__name__} can't set both db_index and index")
         if not self.indexable and (unique or db_index):
             raise ConfigurationError(f"{self.__class__.__name__} can't be indexed")
-        if (pk := kwargs.pop("pk", None)) is not None:
+        if (pk := kwargs.pop('pk', None)) is not None:
             if primary_key is None:
-                warnings.warn(
-                    "`pk` is deprecated, please use `primary_key` instead",
-                    DeprecationWarning,
-                    stacklevel=2,
-                )
+                warnings.warn('`pk` is deprecated, please use `primary_key` instead', DeprecationWarning, stacklevel=2)
                 primary_key = pk
             elif primary_key != pk:
-                raise ConfigurationError(
-                    f"{self.__class__.__name__} can't set both primary_key and pk"
-                )
+                raise ConfigurationError(f"{self.__class__.__name__} can't set both primary_key and pk")
         if null:
             if pk:
-                raise ConfigurationError(
-                    f"{self.__class__.__name__} can't be both null=True and pk=True"
-                )
+                raise ConfigurationError(f"{self.__class__.__name__} can't be both null=True and pk=True")
             if primary_key:
-                raise ConfigurationError(
-                    f"{self.__class__.__name__} can't be both null=True and primary_key=True"
-                )
+                raise ConfigurationError(f"{self.__class__.__name__} can't be both null=True and primary_key=True")
         if primary_key:
             db_index = True
             unique = True
@@ -274,18 +226,15 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
         self.default = default
         self.db_default = db_default
         if self.has_db_default() and callable(self.db_default):
-            raise ConfigurationError(
-                f"{self.__class__.__name__}: db_default must be a static value or SqlDefault(...), not a callable"
-            )
+            raise ConfigurationError(f'{self.__class__.__name__}: db_default must be a static value or SqlDefault(...), not a callable')
         self.null = null
         self.unique = unique
         self.index = bool(db_index)
-        self.model_field_name = ""
+        self.model_field_name = ''
         self.description = description
         self.docstring: str | None = None
         self.validators: list[Validator | Callable] = validators or []
-        # TODO: consider making this not be set from constructor
-        self.model: type[Model] = model  # type: ignore
+        self.model: type[Model] = model
         self.reference: Field | None = None
 
     def __copy__(self) -> Field:
@@ -308,11 +257,7 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
 
                 if hasattr(instance, "_saved_in_db"):
         """
-        if value is not None and not isinstance(value, self.field_type):
-            value = self.field_type(value)  # pylint: disable=E1102
-
-        self.validate(value)
-        return value
+        pass
 
     def to_python_value(self, value: Any) -> Any:
         """
@@ -320,9 +265,7 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
 
         :param value: Value from DB
         """
-        if value is not None and not isinstance(value, self.field_type):
-            value = self.field_type(value)  # pylint: disable=E1102
-        return value
+        pass
 
     def validate(self, value: Any) -> None:
         """
@@ -331,19 +274,10 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
         :param value: Value to be validation
         :raises ValidationError: If validator check is not passed
         """
-        for v in self.validators:
-            if self.null and value is None:
-                continue
-            try:
-                if isinstance(value, Enum):
-                    v(value.value)
-                else:
-                    v(value)
-            except ValidationError as exc:
-                raise ValidationError(f"{self.model_field_name}: {exc}")
+        pass
 
     def has_db_default(self) -> bool:
-        return not isinstance(self.db_default, _DB_DEFAULT_NOT_SET)
+        pass
 
     @property
     def required(self) -> bool:
@@ -352,55 +286,27 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
 
         It needs to be non-nullable and not have a default or be DB-generated to be required.
         """
-        return (
-            self.default is None
-            and not self.null
-            and not self.generated
-            and not self.has_db_default()
-        )
+        pass
 
     def get_db_default_value(self) -> DatabaseDefault | None:
         """Return a DatabaseDefault instance if this field has a db_default, else None."""
-        if self.has_db_default():
-            return DatabaseDefault(self)
-        return None
+        pass
 
     @property
     def constraints(self) -> dict:
         """
         Returns a dict with constraints defined in the Pydantic/JSONSchema format.
         """
-        return {}
+        pass
 
     def _get_dialects(self) -> dict[str, dict]:
-        ret = {}
-        for dialect in dir(self):
-            if not dialect.startswith("_db_"):
-                continue
-            cls = getattr(self, dialect)
-            d = cls.__dict__
-            try:
-                obj = cls(self)
-            except TypeError:
-                pass
-            else:
-                props = {
-                    prop: getattr(obj, prop)
-                    for prop in dir(cls)
-                    if isinstance(getattr(cls, prop), property)
-                }
-                d = {**d, **props}
-
-            ret[dialect[4:]] = {k: v for k, v in d.items() if not k.startswith("_")}
-
-        return ret
+        pass
 
     def get_db_field_type(self) -> str:
         """
         Returns the DB field type for this field for the current dialect.
         """
-        dialect = self.model._meta.db.capabilities.dialect
-        return self.get_for_dialect(dialect, "SQL_TYPE")
+        pass
 
     def get_db_field_types(self) -> dict[str, str] | None:
         """
@@ -409,21 +315,7 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
         :return: A dictionary that is keyed by dialect.
             A blank dialect `""` means it is the default DB field type.
         """
-        if not self.has_db_field:  # pragma: nocoverage
-            return None
-        default = self.SQL_TYPE
-        return {
-            "": default,
-            **{
-                dialect: sql_type
-                for dialect, sql_type in (
-                    (key[4:], self.get_for_dialect(key[4:], "SQL_TYPE"))
-                    for key in dir(self)
-                    if key.startswith("_db_")
-                )
-                if sql_type != default
-            },
-        }
+        pass
 
     def get_for_dialect(self, dialect: str, key: str) -> Any:
         """
@@ -432,19 +324,7 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
         :param dialect: The requested SQL Dialect.
         :param key: The attribute/method name.
         """
-        try:
-            dialect_cls = getattr(self, f"_db_{dialect}")  # throws AttributeError if not present
-            dialect_value = getattr(dialect_cls, key)  # throws AttributeError if not present
-        except AttributeError:
-            pass
-        else:  # we have dialect_cls and dialect_value, so lets use it
-            # it could be that dialect_value is a computed property, like in CharField._db_oracle.SQL_TYPE,
-            # and therefore one first needs to instantiate dialect_cls
-            if isinstance(dialect_value, property):
-                return getattr(dialect_cls(self), key)
-            return dialect_value
-        # If there is nothing special defined, return the value of self
-        return getattr(self, key, None)
+        pass
 
     def describe(self, serializable: bool) -> dict:
         """
@@ -490,103 +370,7 @@ class Field(Generic[VALUE], metaclass=_FieldMeta):
                     "default":      ...     # The default value as native type OR a callable
                 }
         """
-
-        def _type_name(typ: type) -> str:
-            if typ.__module__ == "builtins":
-                return typ.__name__
-            if typ.__module__ == "typing":
-                return str(typ).replace("typing.", "")
-            return f"{typ.__module__}.{typ.__name__}"
-
-        def type_name(typ: Any) -> str | list[str]:
-            try:
-                return typ._meta.full_name
-            except (AttributeError, TypeError):
-                pass
-            try:
-                return _type_name(typ)
-            except AttributeError:
-                try:
-                    return [_type_name(_typ) for _typ in typ]  # pragma: nobranch
-                except TypeError:
-                    return str(typ)
-
-        def default_name(default: Any) -> int | float | str | bool | None:
-            if isinstance(default, (int, float, str, bool, type(None))):
-                return default
-            if callable(default):
-                return f"<function {default.__module__}.{default.__name__}>"
-            return str(default)
-
-        field_type = getattr(self, "related_model", self.field_type)
-
-        if self.has_db_default():
-            db_default_val = default_name(self.db_default) if serializable else self.db_default
-        else:
-            db_default_val = "__NOT_SET__" if serializable else DB_DEFAULT_NOT_SET
-
-        desc = {
-            "name": self.model_field_name,
-            "field_type": self.__class__.__name__ if serializable else self.__class__,
-            "db_column": self.source_field or self.model_field_name,
-            "python_type": type_name(field_type) if serializable else field_type,
-            "generated": self.generated,
-            "nullable": self.null,
-            "unique": self.unique,
-            "indexed": self.index or self.unique,
-            "default": default_name(self.default) if serializable else self.default,
-            "db_default": db_default_val,
-            "description": self.description,
-            "docstring": self.docstring,
-            "constraints": self.constraints,
-        }
-
-        if self.has_db_field:
-            desc["db_field_types"] = self.get_db_field_types()
-
-        return desc
+        pass
 
     def deconstruct(self) -> tuple[str, list[Any], dict[str, Any]]:
-        path = f"{self.__class__.__module__}.{self.__class__.__name__}"
-        kwargs: dict[str, Any] = {}
-        if self.source_field:
-            kwargs["source_field"] = self.source_field
-        if self.generated:
-            kwargs["generated"] = self.generated
-        if self.pk:
-            kwargs["primary_key"] = self.pk
-        if self.null:
-            kwargs["null"] = self.null
-        if self.default is not None:
-            kwargs["default"] = self.default
-        if self.unique:
-            kwargs["unique"] = self.unique
-        if self.index:
-            kwargs["db_index"] = self.index
-        if self.description is not None:
-            kwargs["description"] = self.description
-        if hasattr(self, "db_constraint"):
-            kwargs["db_constraint"] = getattr(self, "db_constraint")
-        if hasattr(self, "to_field") and getattr(self, "to_field") is not None:
-            kwargs["to_field"] = getattr(self, "to_field")
-        if self.has_db_default():
-            kwargs["db_default"] = self.db_default
-
-        signature = inspect.signature(self.__class__.__init__)
-        for name, param in signature.parameters.items():
-            if name in ("self", "args", "kwargs", "model", "validators", "db_default"):
-                continue
-            if name == "field_type" and self.__class__.__name__ == "ManyToManyFieldInstance":
-                continue
-            if name in kwargs:
-                continue
-            if not hasattr(self, name):
-                continue
-            value = getattr(self, name)
-            if name == "model_name" and value is not None:
-                if not isinstance(value, str) and hasattr(value, "_meta"):
-                    value = f"{value._meta.app}.{value.__name__}"
-            if value is None and param.default is None:
-                continue
-            kwargs[name] = value
-        return path, [], kwargs
+        pass

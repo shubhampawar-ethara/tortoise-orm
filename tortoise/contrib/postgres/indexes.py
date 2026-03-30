@@ -1,29 +1,22 @@
 from tortoise.indexes import PartialIndex
 
-
 class PostgreSQLIndex(PartialIndex):
     pass
 
-
 class BloomIndex(PostgreSQLIndex):
-    INDEX_TYPE = "BLOOM"
-
+    INDEX_TYPE = 'BLOOM'
 
 class BrinIndex(PostgreSQLIndex):
-    INDEX_TYPE = "BRIN"
-
+    INDEX_TYPE = 'BRIN'
 
 class GinIndex(PostgreSQLIndex):
-    INDEX_TYPE = "GIN"
-
+    INDEX_TYPE = 'GIN'
 
 class GistIndex(PostgreSQLIndex):
-    INDEX_TYPE = "GIST"
-
+    INDEX_TYPE = 'GIST'
 
 class HashIndex(PostgreSQLIndex):
-    INDEX_TYPE = "HASH"
-
+    INDEX_TYPE = 'HASH'
 
 class SpGistIndex(PostgreSQLIndex):
-    INDEX_TYPE = "SPGIST"
+    INDEX_TYPE = 'SPGIST'

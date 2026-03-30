@@ -1,14 +1,12 @@
 from pypika_tortoise.terms import Function, Term
 
-
 class ToTsVector(Function):
     """
     to to_tsvector function
     """
 
     def __init__(self, field: Term) -> None:
-        super().__init__("TO_TSVECTOR", field)
-
+        super().__init__('TO_TSVECTOR', field)
 
 class ToTsQuery(Function):
     """
@@ -16,8 +14,7 @@ class ToTsQuery(Function):
     """
 
     def __init__(self, field: Term) -> None:
-        super().__init__("TO_TSQUERY", field)
-
+        super().__init__('TO_TSQUERY', field)
 
 class PlainToTsQuery(Function):
     """
@@ -25,8 +22,7 @@ class PlainToTsQuery(Function):
     """
 
     def __init__(self, field: Term) -> None:
-        super().__init__("PLAINTO_TSQUERY", field)
-
+        super().__init__('PLAINTO_TSQUERY', field)
 
 class Random(Function):
     """
@@ -36,4 +32,4 @@ class Random(Function):
     """
 
     def __init__(self, alias=None) -> None:
-        super().__init__("RANDOM", alias=alias)
+        super().__init__('RANDOM', alias=alias)

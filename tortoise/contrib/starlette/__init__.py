@@ -1,23 +1,12 @@
 from __future__ import annotations
-
 from collections.abc import Iterable
 from types import ModuleType
-
-from starlette.applications import Starlette  # pylint: disable=E0401
-
+from starlette.applications import Starlette
 from tortoise import Tortoise
 from tortoise.connection import get_connections
 from tortoise.log import logger
 
-
-def register_tortoise(
-    app: Starlette,
-    config: dict | None = None,
-    config_file: str | None = None,
-    db_url: str | None = None,
-    modules: dict[str, Iterable[str | ModuleType]] | None = None,
-    generate_schemas: bool = False,
-) -> None:
+def register_tortoise(app: Starlette, config: dict | None=None, config_file: str | None=None, db_url: str | None=None, modules: dict[str, Iterable[str | ModuleType]] | None=None, generate_schemas: bool=False) -> None:
     """
     Registers ``startup`` and ``shutdown`` events to set-up and tear-down Tortoise-ORM
     inside a Starlette application.
@@ -79,16 +68,4 @@ def register_tortoise(
     ConfigurationError
         For any configuration error
     """
-
-    @app.on_event("startup")
-    async def init_orm() -> None:  # pylint: disable=W0612
-        await Tortoise.init(config=config, config_file=config_file, db_url=db_url, modules=modules)
-        logger.info("Tortoise-ORM started, %s, %s", get_connections()._get_storage(), Tortoise.apps)
-        if generate_schemas:
-            logger.info("Tortoise-ORM generating schema")
-            await Tortoise.generate_schemas()
-
-    @app.on_event("shutdown")
-    async def close_orm() -> None:  # pylint: disable=W0612
-        await Tortoise.close_connections()
-        logger.info("Tortoise-ORM shutdown")
+    pass

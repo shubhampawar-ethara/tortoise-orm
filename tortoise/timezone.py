@@ -1,60 +1,38 @@
 from __future__ import annotations
-
 import functools
 import os
 import sys
 from datetime import datetime, time, tzinfo
 from zoneinfo import ZoneInfo as _ZoneInfo
 from zoneinfo import ZoneInfoNotFoundError
-
 if sys.version_info >= (3, 12):
     from datetime import UTC
 else:
     from datetime import timezone
-
     UTC = timezone.utc
 
-
 class ZoneInfo(_ZoneInfo):
+
     @property
     def zone(self) -> str:
-        # Compatible with pytz:
-        # >>> ZoneInfo('UTC').key == pytz.timezone('UTC').zone == 'UTC'
-        return self.key
-
+        pass
 
 def parse_timezone(zone: str) -> tzinfo:
-    if zone.upper() == "UTC":
-        return ZoneInfo("UTC")
-    try:
-        return ZoneInfo(zone)
-    except ZoneInfoNotFoundError as e:
-        words = zone.split("/")
-        # Compatible with `pytz.timezone`:
-        #   US/central -> US/Central
-        #   Europe/moscow -> Europe/Moscow
-        #   asia/ShangHai -> Asia/Shanghai
-        styled = "/".join([i if i.isupper() else i.title() for i in words])
-        if styled != zone:
-            return ZoneInfo(styled)
-        raise e
-
+    pass
 
 @functools.cache
 def get_use_tz() -> bool:
     """
     Get use_tz from env set in Tortoise config.
     """
-    return os.environ.get("USE_TZ", "True").lower() not in ("false", "0", "")
-
+    pass
 
 @functools.cache
 def get_timezone() -> str:
     """
     Get timezone from env set in Tortoise config.
     """
-    return os.environ.get("TIMEZONE") or "UTC"
-
+    pass
 
 def now() -> datetime:
     """
@@ -63,11 +41,7 @@ def now() -> datetime:
     When use_tz=True, returns an aware datetime in UTC.
     When use_tz=False, returns a naive datetime.
     """
-    if get_use_tz():
-        return datetime.now(tz=UTC)
-    else:
-        return datetime.now()
-
+    pass
 
 @functools.cache
 def get_default_timezone() -> tzinfo:
@@ -76,28 +50,21 @@ def get_default_timezone() -> tzinfo:
 
     This is the time zone defined by Tortoise config.
     """
-    return parse_timezone(get_timezone())
-
+    pass
 
 def _reset_timezone_cache() -> None:
     """Reset timezone cache. For internal use only."""
-    get_default_timezone.cache_clear()
-    get_use_tz.cache_clear()
-    get_timezone.cache_clear()
+    pass
 
-
-def _get_or_parse_timezone(timezone: tzinfo | str | None = None) -> tzinfo:
+def _get_or_parse_timezone(timezone: tzinfo | str | None=None) -> tzinfo:
     """
     If timezone is None return get_default_timezone()
     else if timezone is tzinfo object, return it;
     else parse string to ZoneInfo instance.
     """
-    if timezone is None:
-        return get_default_timezone()
-    return parse_timezone(timezone) if isinstance(timezone, str) else timezone
+    pass
 
-
-def localtime(value: datetime | None = None, timezone: tzinfo | str | None = None) -> datetime:
+def localtime(value: datetime | None=None, timezone: tzinfo | str | None=None) -> datetime:
     """
     Convert an aware datetime.datetime to local time.
 
@@ -109,13 +76,7 @@ def localtime(value: datetime | None = None, timezone: tzinfo | str | None = Non
 
     :raises ValueError: when value is naive datetime
     """
-    if value is None:
-        value = now()
-    elif is_naive(value):
-        raise ValueError("localtime() cannot be applied to a naive datetime")
-    tz = _get_or_parse_timezone(timezone)
-    return value.astimezone(tz)
-
+    pass
 
 def is_aware(value: datetime | time) -> bool:
     """
@@ -127,8 +88,7 @@ def is_aware(value: datetime | time) -> bool:
     Assuming value.tzinfo is either None or a proper datetime.tzinfo,
     value.utcoffset() implements the appropriate logic.
     """
-    return value.utcoffset() is not None
-
+    pass
 
 def is_naive(value: datetime | time) -> bool:
     """
@@ -140,33 +100,20 @@ def is_naive(value: datetime | time) -> bool:
     Assuming value.tzinfo is either None or a proper datetime.tzinfo,
     value.utcoffset() implements the appropriate logic.
     """
-    return value.utcoffset() is None
+    pass
 
-
-def make_aware(
-    value: datetime, timezone: tzinfo | str | None = None, is_dst: bool | None = None
-) -> datetime:
+def make_aware(value: datetime, timezone: tzinfo | str | None=None, is_dst: bool | None=None) -> datetime:
     """
     Make a naive datetime.datetime in a given time zone aware.
 
     :raises ValueError: when value is not naive datetime
     """
-    tz = _get_or_parse_timezone(timezone)
-    if hasattr(tz, "localize"):
-        return tz.localize(value, is_dst=is_dst)
-    if is_aware(value):
-        raise ValueError(f"make_aware expects a naive datetime, got {value}")
-    # This may be wrong around DST changes!
-    return value.replace(tzinfo=tz)
+    pass
 
-
-def make_naive(value: datetime, timezone: tzinfo | str | None = None) -> datetime:
+def make_naive(value: datetime, timezone: tzinfo | str | None=None) -> datetime:
     """
     Make an aware datetime.datetime naive in a given time zone.
 
     :raises ValueError: when value is naive datetime
     """
-    tz = _get_or_parse_timezone(timezone)
-    if is_naive(value):
-        raise ValueError("make_naive() cannot be applied to a naive datetime")
-    return value.astimezone(tz).replace(tzinfo=None)
+    pass

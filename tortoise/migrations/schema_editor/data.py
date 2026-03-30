@@ -1,9 +1,6 @@
 from __future__ import annotations
-
 from dataclasses import dataclass
-
 from tortoise.models import Model
-
 
 @dataclass
 class ModelSqlData:

@@ -1,18 +1,13 @@
 from __future__ import annotations
-
 from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
-
 from tortoise.fields import Field
 from tortoise.fields import UUIDField as UUIDFieldBase
-
-if TYPE_CHECKING:  # pragma: nocoverage
+if TYPE_CHECKING:
     from tortoise.models import Model
 
-
 class GeometryField(Field):
-    SQL_TYPE = "GEOMETRY"
-
+    SQL_TYPE = 'GEOMETRY'
 
 class UUIDField(UUIDFieldBase):
     """
@@ -28,32 +23,18 @@ class UUIDField(UUIDFieldBase):
         Note: that this is a MySQL-only feature.
         See https://dev.mysql.com/blog-archive/mysql-8-0-uuid-support/ for more details.
     """
+    SQL_TYPE = 'CHAR(36)'
 
-    SQL_TYPE = "CHAR(36)"
-
-    def __init__(self, binary_compression: bool = True, **kwargs: Any) -> None:
-        if (kwargs.get("primary_key") or kwargs.get("pk", False)) and "default" not in kwargs:
-            kwargs["default"] = uuid4
+    def __init__(self, binary_compression: bool=True, **kwargs: Any) -> None:
+        if (kwargs.get('primary_key') or kwargs.get('pk', False)) and 'default' not in kwargs:
+            kwargs['default'] = uuid4
         super().__init__(**kwargs)
-
         if binary_compression:
-            self.SQL_TYPE = "BINARY(16)"
+            self.SQL_TYPE = 'BINARY(16)'
         self._binary_compression = binary_compression
 
-    def to_db_value(self, value: Any, instance: type[Model] | Model) -> str | bytes | None:  # type: ignore
-        # Make sure that value is a UUIDv4
-        # If not, raise an error
-        # This is to prevent UUIDv1 or any other version from being stored in the database
-        if self._binary_compression:
-            if not isinstance(value, UUID):
-                raise ValueError("UUIDField only accepts UUID values")
-            return value.bytes
-        return value and str(value)
+    def to_db_value(self, value: Any, instance: type[Model] | Model) -> str | bytes | None:
+        pass
 
     def to_python_value(self, value: Any) -> UUID | None:
-        if value is None or isinstance(value, UUID):
-            return value
-        elif self._binary_compression and isinstance(value, bytes):
-            return UUID(bytes=value)
-        else:
-            return UUID(value)
+        pass

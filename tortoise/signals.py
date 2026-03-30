@@ -1,13 +1,10 @@
 from __future__ import annotations
-
 from collections.abc import Callable
 from enum import Enum
 from typing import TypeVar
-
-T = TypeVar("T")
+T = TypeVar('T')
 FuncType = Callable[[T], T]
-Signals = Enum("Signals", ["pre_save", "post_save", "pre_delete", "post_delete"])
-
+Signals = Enum('Signals', ['pre_save', 'post_save', 'pre_delete', 'post_delete'])
 
 def post_save(*senders) -> FuncType:
     """
@@ -15,14 +12,7 @@ def post_save(*senders) -> FuncType:
 
     :param senders: Model class
     """
-
-    def decorator(f: T) -> T:
-        for sender in senders:
-            sender.register_listener(Signals.post_save, f)
-        return f
-
-    return decorator
-
+    pass
 
 def pre_save(*senders) -> FuncType:
     """
@@ -30,14 +20,7 @@ def pre_save(*senders) -> FuncType:
 
     :param senders: Model class
     """
-
-    def decorator(f: T) -> T:
-        for sender in senders:
-            sender.register_listener(Signals.pre_save, f)
-        return f
-
-    return decorator
-
+    pass
 
 def pre_delete(*senders) -> FuncType:
     """
@@ -45,14 +28,7 @@ def pre_delete(*senders) -> FuncType:
 
     :param senders: Model class
     """
-
-    def decorator(f: T) -> T:
-        for sender in senders:
-            sender.register_listener(Signals.pre_delete, f)
-        return f
-
-    return decorator
-
+    pass
 
 def post_delete(*senders) -> FuncType:
     """
@@ -60,10 +36,4 @@ def post_delete(*senders) -> FuncType:
 
     :param senders: Model class
     """
-
-    def decorator(f: T) -> T:
-        for sender in senders:
-            sender.register_listener(Signals.post_delete, f)
-        return f
-
-    return decorator
+    pass
